@@ -44,9 +44,9 @@ Make sure it has an SSL certificate (cPanel's **SSL/TLS Status**, then **Run Aut
 
 ## 4. Upload the files
 
-1. In **File Manager**, create a folder in your home directory, next to `public_html` and not inside it. For example `attendance-desk`.
-2. Upload `attendance-desk.zip` into it and **Extract** it.
-3. If you get an extra `attendance-desk/attendance-desk` level, move the files up one level.
+1. In **File Manager**, open your home directory (the folder that contains `public_html`, not `public_html` itself).
+2. Upload `attendance-desk.zip` there and **Extract** it. The zip already contains an `attendance-desk` folder, so this creates `/home/USER/attendance-desk`, next to `public_html`.
+3. Inside `attendance-desk`, create an empty folder named `storage`. Uploaded files, reports and logs go there.
 4. Copy `config.sample.json` to `config.json` and edit it:
 
 | Setting | Value |
@@ -56,7 +56,7 @@ Make sure it has an SSL certificate (cPanel's **SSL/TLS Status**, then **Run Aut
 | `sessionSecret` | Any long random text (40+ characters) |
 | `microsoft` | Leave empty for now. Step 6 fills it in. |
 | `ai.apiKey` | Leave empty for now. Step 7 fills it in. Keep `provider`, `model` and `baseUrl` as they are |
-| `sendEmail` | Set to `false` until you have checked everything. The tool then records every email it would send without sending it. |
+| `sendEmail` | Leave it `false` until you have checked everything (step 8). The tool then records every email it would send without sending it. |
 
 Keep `config.json` private. It holds passwords and must never go inside `public_html`.
 
@@ -74,7 +74,7 @@ Keep `config.json` private. It holds passwords and must never go inside `public_
 | Application startup file | `app.cjs` |
 
 3. Click **Create**, then **Restart**.
-4. Open `https://attendance.amipi.com`. You should see **Create the first admin account**. Create yours. Passwords need at least 8 characters, including a number.
+4. Straight away, open `https://attendance.amipi.com` (with `https://`, or sign-in will not stick). You should see **Create the first admin account**. Create yours now: until an admin exists, whoever opens the address first can create it. Passwords need at least 8 characters, including a number.
 5. Go to **Attendance files** and upload the latest "Month Date Wise Performance" export.
 
 If the page does not load, the error is in `attendance-desk/stderr.log` (cPanel writes it there). Errors while running are also written to `attendance-desk/storage/logs/error.log`.
@@ -95,7 +95,7 @@ Then restart the app.
 2. In cPanel, open **Cron Jobs** and add one that runs every 15 minutes (`*/15 * * * *`):
 
 ```bash
-cd /home/USER/attendance-desk && /home/USER/nodevenv/attendance-desk/20/bin/node cron.cjs >> storage/cron.log 2>&1
+cd /home/USER/attendance-desk && mkdir -p storage && /home/USER/nodevenv/attendance-desk/20/bin/node cron.cjs >> storage/cron.log 2>&1
 ```
 
 Replace `USER` with your cPanel user name, and `20` with the Node.js version you picked.
@@ -174,7 +174,7 @@ The tool recognises which file is which. At month end it makes the PDF report (s
 ## Updating to a new version
 
 1. Run `node deploy/build.mjs` again.
-2. Upload and extract the new zip over the old files. `config.json` and `storage/` are not in the zip, so they are kept.
+2. Upload the new zip to your home directory and extract it there, over the old files. `config.json` and `storage/` are not in the zip, so they are kept.
 3. Click **Restart** in Setup Node.js App.
 
 ## Backups
