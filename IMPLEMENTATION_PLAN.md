@@ -13,7 +13,7 @@ Updated 29 Oct 2026. The tool runs by itself: no HR approvals anywhere. Every ch
 | File import | Reads the punch system's "Month Date Wise Performance" export, uploaded on the site or emailed to hr@amipi.com |
 | Rules | Late, early, short hours, missing punches, absences, long absences, and likely device faults, measured against an editable shift table |
 | Calendars | HR's 2026 lists: US holidays, NY shift (India), India day shift, Mumbai office |
-| HR emails | An AI model (NVIDIA Nemotron, free key) reads hr@amipi.com (Outlook) and applies leave and late notes automatically |
+| HR emails | An AI model (Groq) reads hr@amipi.com (Outlook) and applies leave and late notes automatically |
 | Messages | Employee reminders, HR daily summary, alerts for long absences and device problems |
 | Month close | Excel package saved on the site and emailed. A revised version is sent if a newer file arrives |
 
@@ -41,10 +41,10 @@ Full steps: `docs/DEPLOY.md`, steps 1 to 5.
 
 ## Phase 2: Connect Outlook and the AI (week of 2 Nov, can run alongside Phase 1)
 
-**Owner:** your Microsoft 365 admin (about 10 minutes), and you for the NVIDIA key.
+**Owner:** your Microsoft 365 admin (about 10 minutes), and you for the Groq key.
 
 1. Register the "Attendance Desk" app in Microsoft Entra with the `Mail.Read` and `Mail.Send` permissions, ideally limited to the hr@amipi.com mailbox only.
-2. Get a free NVIDIA API key at build.nvidia.com for the nemotron-3-ultra-550b-a55b model.
+2. Get a free Groq API key at console.groq.com.
 3. Put both into `config.json`, restart the app, and click **Run checks now**.
 
 **Done when:** the Rules page shows Outlook and the AI as **Connected**. A test email to hr@ ("I'm on sick leave tomorrow") then appears on the HR emails page, matched to the right person and day.
