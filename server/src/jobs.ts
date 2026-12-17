@@ -88,7 +88,7 @@ export async function readMailbox(): Promise<string> {
 }
 
 /**
- * Keeps within the AI service's limits (for example, the free NVIDIA key allows only a few requests a minute):
+ * Keeps within the AI service's limits (the free Groq and NVIDIA keys allow only a few requests a minute):
  * a pause between emails, a cap per 15-minute run, and no more calls once the service says it is busy.
  * Anything not read now is kept and read on a later run.
  */
@@ -96,7 +96,7 @@ class AiPacer {
   private calls = 0;
   private busy = false;
   private readonly max = config().ai.maxPerRun ?? 20;
-  private readonly pauseMs = (config().ai.pauseSeconds ?? (config().ai.provider === 'nvidia' ? 3 : 0)) * 1000;
+  private readonly pauseMs = (config().ai.pauseSeconds ?? (config().ai.provider === 'groq' ? 10 : config().ai.provider === 'nvidia' ? 3 : 0)) * 1000;
 
   canCall() { return !this.busy && this.calls < this.max; }
 

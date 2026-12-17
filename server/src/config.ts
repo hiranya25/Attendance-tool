@@ -14,7 +14,7 @@ export interface AppConfig {
    * replyTo: where replies to the tool's emails go (the hr@ group, so HR sees them and the tool reads them too).
    */
   microsoft: { tenantId: string; clientId: string; clientSecret: string; mailbox: string; sender: string; replyTo: string };
-  ai: { provider: 'xai' | 'nvidia' | 'anthropic'; apiKey: string; model: string; baseUrl: string; maxPerRun?: number; pauseSeconds?: number };
+  ai: { provider: 'groq' | 'nvidia' | 'anthropic'; apiKey: string; model: string; baseUrl: string; maxPerRun?: number; pauseSeconds?: number };
   /** Older config files: Claude settings. Used only when "ai" is not set. */
   anthropic?: { apiKey: string; model: string };
   sendEmail: boolean;
@@ -22,13 +22,13 @@ export interface AppConfig {
 
 /** Defaults for each AI provider. Settings in config.json "ai" override them. */
 const AI_DEFAULTS: Record<AppConfig['ai']['provider'], AppConfig['ai']> = {
-  xai: { provider: 'xai', apiKey: '', model: 'grok-4.7', baseUrl: 'https://api.x.ai/v1' },
+  groq: { provider: 'groq', apiKey: '', model: 'openai/gpt-oss-120b', baseUrl: 'https://api.groq.com/openai/v1' },
   nvidia: { provider: 'nvidia', apiKey: '', model: 'nvidia/nemotron-3-ultra-550b-a55b', baseUrl: 'https://integrate.api.nvidia.com/v1' },
   anthropic: { provider: 'anthropic', apiKey: '', model: 'claude-opus-5-5', baseUrl: '' },
 };
 
 function aiFromRaw(ai: Partial<AppConfig['ai']>): AppConfig['ai'] {
-  const defaults = AI_DEFAULTS[ai.provider ?? 'xai'] ?? AI_DEFAULTS.xai;
+  const defaults = AI_DEFAULTS[ai.provider ?? 'groq'] ?? AI_DEFAULTS.groq;
   return { ...defaults, ...ai, model: ai.model || defaults.model, baseUrl: ai.baseUrl || defaults.baseUrl };
 }
 
@@ -51,7 +51,7 @@ export function config(): AppConfig {
       ? aiFromRaw(raw.ai as Partial<AppConfig['ai']>)
       : raw.anthropic?.apiKey
         ? aiFromRaw({ provider: 'anthropic', apiKey: raw.anthropic.apiKey, model: raw.anthropic.model })
-        : AI_DEFAULTS.xai,
+        : AI_DEFAULTS.groq,
   } as AppConfig;
   process.env.TZ = cached.timezone;
   return cached;

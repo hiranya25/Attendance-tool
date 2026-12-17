@@ -64,7 +64,7 @@ export const mockApi: AttendanceApi = {
       reports: d.close.closed ? [{ id: 0, version: 1, createdAt: d.close.closesAt, note: 'Month closed', sentTo: d.close.reportsSentTo, hasPdf: true }] : [],
     };
   })),
-  connections: () => wait({ microsoft: false, ai: false, aiName: 'Grok (grok-4.7)', sendEmail: false, mailbox: 'hr@amipi.com', lastRun: null, lastRunLog: ['This is the demo with sample data. Nothing is connected.'] }),
+  connections: () => wait({ microsoft: false, ai: false, aiName: 'Groq (openai/gpt-oss-120b)', sendEmail: false, mailbox: 'hr@amipi.com', lastRun: null, lastRunLog: ['This is the demo with sample data. Nothing is connected.'] }),
   getNotification: async (id) => {
     const n = Object.values(cache).flatMap((m) => m.notifications).find((x) => x.id === id);
     return wait({ subject: n?.subject ?? 'Message', to: n?.to ?? '', at: n?.at ?? '', sent: true, error: null,

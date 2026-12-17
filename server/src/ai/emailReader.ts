@@ -2,7 +2,7 @@
 // The model only extracts; the tool's own code decides what to change, using the confidence threshold.
 //
 // Providers (config.json "ai.provider"):
-//   "xai"       xAI's Grok API (console.x.ai), OpenAI-style, for example grok-4.7
+//   "groq"      Groq's API (console.groq.com), OpenAI-style, for example openai/gpt-oss-120b
 //   "nvidia"    NVIDIA's API (build.nvidia.com), OpenAI-style, for example nvidia/nemotron-3-ultra-550b-a55b
 //   "anthropic" Claude, through the Anthropic SDK
 import Anthropic from '@anthropic-ai/sdk';
@@ -59,7 +59,7 @@ export const aiConfigured = () => Boolean(aiSettings().apiKey);
 export const aiName = () => {
   const a = aiSettings();
   if (a.provider === 'anthropic') return `Claude (${a.model})`;
-  if (a.provider === 'xai') return `Grok (${a.model})`;
+  if (a.provider === 'groq') return `Groq (${a.model})`;
   return `NVIDIA ${a.model}`;
 };
 
@@ -90,7 +90,7 @@ async function readWithClaude(prompt: string, codes: Set<string>): Promise<Email
   return clean(JSON.parse(text.text), codes);
 }
 
-/** xAI's Grok API, NVIDIA's API (and any other OpenAI-style chat API): ask for JSON only, then read it carefully. */
+/** Groq's API, NVIDIA's API (and any other OpenAI-style chat API): ask for JSON only, then read it carefully. */
 async function readWithOpenAiStyle(prompt: string, codes: Set<string>): Promise<EmailReading> {
   const a = aiSettings();
   const instructions = `${SYSTEM}\n\nAnswer with one JSON object and nothing else, with exactly these keys:\n${JSON.stringify(EXAMPLE)}\n"kind" must be one of: ${KINDS.join(', ')}.`;

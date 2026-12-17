@@ -189341,12 +189341,12 @@ init_build_shim();
 var import_node_fs = __toESM(require("node:fs"), 1);
 var import_node_path = __toESM(require("node:path"), 1);
 var AI_DEFAULTS = {
-  xai: { provider: "xai", apiKey: "", model: "grok-4.7", baseUrl: "https://api.x.ai/v1" },
+  groq: { provider: "groq", apiKey: "", model: "openai/gpt-oss-120b", baseUrl: "https://api.groq.com/openai/v1" },
   nvidia: { provider: "nvidia", apiKey: "", model: "nvidia/nemotron-3-ultra-550b-a55b", baseUrl: "https://integrate.api.nvidia.com/v1" },
   anthropic: { provider: "anthropic", apiKey: "", model: "claude-opus-5-5", baseUrl: "" }
 };
 function aiFromRaw(ai) {
-  const defaults2 = AI_DEFAULTS[ai.provider ?? "xai"] ?? AI_DEFAULTS.xai;
+  const defaults2 = AI_DEFAULTS[ai.provider ?? "groq"] ?? AI_DEFAULTS.groq;
   return { ...defaults2, ...ai, model: ai.model || defaults2.model, baseUrl: ai.baseUrl || defaults2.baseUrl };
 }
 var cached = null;
@@ -189366,7 +189366,7 @@ function config() {
     ...raw,
     database: { client: "pg", ...raw.database },
     microsoft: { tenantId: "", clientId: "", clientSecret: "", mailbox: "attendance@amipi.com", sender: "", replyTo: "hr@amipi.com", ...raw.microsoft },
-    ai: raw.ai ? aiFromRaw(raw.ai) : raw.anthropic?.apiKey ? aiFromRaw({ provider: "anthropic", apiKey: raw.anthropic.apiKey, model: raw.anthropic.model }) : AI_DEFAULTS.xai
+    ai: raw.ai ? aiFromRaw(raw.ai) : raw.anthropic?.apiKey ? aiFromRaw({ provider: "anthropic", apiKey: raw.anthropic.apiKey, model: raw.anthropic.model }) : AI_DEFAULTS.groq
   };
   process.env.TZ = cached.timezone;
   return cached;
@@ -191425,7 +191425,7 @@ var aiConfigured = () => Boolean(aiSettings().apiKey);
 var aiName = () => {
   const a = aiSettings();
   if (a.provider === "anthropic") return `Claude (${a.model})`;
-  if (a.provider === "xai") return `Grok (${a.model})`;
+  if (a.provider === "groq") return `Groq (${a.model})`;
   return `NVIDIA ${a.model}`;
 };
 async function readEmail(email, employees) {
@@ -192014,7 +192014,7 @@ var AiPacer = class {
   calls = 0;
   busy = false;
   max = config().ai.maxPerRun ?? 20;
-  pauseMs = (config().ai.pauseSeconds ?? (config().ai.provider === "nvidia" ? 3 : 0)) * 1e3;
+  pauseMs = (config().ai.pauseSeconds ?? (config().ai.provider === "groq" ? 10 : config().ai.provider === "nvidia" ? 3 : 0)) * 1e3;
   canCall() {
     return !this.busy && this.calls < this.max;
   }
