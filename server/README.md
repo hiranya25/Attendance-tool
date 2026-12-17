@@ -44,7 +44,7 @@ src/
   schema.ts, seed.ts     Tables, plus the starting calendars, shift times and rules
   import/                Reader for the punch system's .xls/.xlsx export, and the importer
   engine/monthBuilder.ts Builds a month from the raw rows: calendars, joiners/leavers, emails, rules, reminders
-  ai/emailReader.ts      The AI (NVIDIA Nemotron, or Claude) reads one HR email: person, days, type and confidence
+  ai/emailReader.ts      The AI (xAI Grok, NVIDIA Nemotron or Claude) reads one HR email: person, days, type and confidence
   mail/                  Microsoft Graph (read hr@, send mail) and the email log
   reports/               Excel workbook and the management summary
   jobs.ts                Mailbox, reminders, HR summary, month close

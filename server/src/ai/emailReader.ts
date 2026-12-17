@@ -2,6 +2,7 @@
 // The model only extracts; the tool's own code decides what to change, using the confidence threshold.
 //
 // Providers (config.json "ai.provider"):
+//   "xai"       xAI's Grok API (console.x.ai), OpenAI-style, for example grok-4.7
 //   "nvidia"    NVIDIA's API (build.nvidia.com), OpenAI-style, for example nvidia/nemotron-3-ultra-550b-a55b
 //   "anthropic" Claude, through the Anthropic SDK
 import Anthropic from '@anthropic-ai/sdk';
@@ -57,7 +58,9 @@ export class AiBusyError extends Error {}
 export const aiConfigured = () => Boolean(aiSettings().apiKey);
 export const aiName = () => {
   const a = aiSettings();
-  return a.provider === 'anthropic' ? `Claude (${a.model})` : `NVIDIA ${a.model}`;
+  if (a.provider === 'anthropic') return `Claude (${a.model})`;
+  if (a.provider === 'xai') return `Grok (${a.model})`;
+  return `NVIDIA ${a.model}`;
 };
 
 export async function readEmail(email: { from: string; receivedAt: string; subject: string; body: string }, employees: Employee[]): Promise<EmailReading> {
@@ -87,7 +90,7 @@ async function readWithClaude(prompt: string, codes: Set<string>): Promise<Email
   return clean(JSON.parse(text.text), codes);
 }
 
-/** NVIDIA's API (and any other OpenAI-style chat API): ask for JSON only, then read it carefully. */
+/** xAI's Grok API, NVIDIA's API (and any other OpenAI-style chat API): ask for JSON only, then read it carefully. */
 async function readWithOpenAiStyle(prompt: string, codes: Set<string>): Promise<EmailReading> {
   const a = aiSettings();
   const instructions = `${SYSTEM}\n\nAnswer with one JSON object and nothing else, with exactly these keys:\n${JSON.stringify(EXAMPLE)}\n"kind" must be one of: ${KINDS.join(', ')}.`;
@@ -98,7 +101,7 @@ async function readWithOpenAiStyle(prompt: string, codes: Set<string>): Promise<
       model: a.model,
       messages: [{ role: 'system', content: instructions }, { role: 'user', content: prompt }],
       temperature: 0,
-      max_tokens: 4096,
+      max_tokens: 8192,
       stream: false,
     }),
     signal: AbortSignal.timeout(180_000),

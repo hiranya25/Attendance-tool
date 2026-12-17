@@ -170312,7 +170312,15 @@ var import_node_path4 = __toESM(require("node:path"), 1);
 init_build_shim();
 var import_node_fs = __toESM(require("node:fs"), 1);
 var import_node_path = __toESM(require("node:path"), 1);
-var NVIDIA_DEFAULTS = { provider: "nvidia", apiKey: "", model: "nvidia/nemotron-3-ultra-550b-a55b", baseUrl: "https://integrate.api.nvidia.com/v1" };
+var AI_DEFAULTS = {
+  xai: { provider: "xai", apiKey: "", model: "grok-4.7", baseUrl: "https://api.x.ai/v1" },
+  nvidia: { provider: "nvidia", apiKey: "", model: "nvidia/nemotron-3-ultra-550b-a55b", baseUrl: "https://integrate.api.nvidia.com/v1" },
+  anthropic: { provider: "anthropic", apiKey: "", model: "claude-opus-5-5", baseUrl: "" }
+};
+function aiFromRaw(ai) {
+  const defaults2 = AI_DEFAULTS[ai.provider ?? "xai"] ?? AI_DEFAULTS.xai;
+  return { ...defaults2, ...ai, model: ai.model || defaults2.model, baseUrl: ai.baseUrl || defaults2.baseUrl };
+}
 var cached = null;
 var baseDir = process.cwd();
 function config() {
@@ -170330,7 +170338,7 @@ function config() {
     ...raw,
     database: { client: "pg", ...raw.database },
     microsoft: { tenantId: "", clientId: "", clientSecret: "", mailbox: "attendance@amipi.com", sender: "", replyTo: "hr@amipi.com", ...raw.microsoft },
-    ai: raw.ai ? { ...NVIDIA_DEFAULTS, ...raw.ai } : raw.anthropic?.apiKey ? { provider: "anthropic", apiKey: raw.anthropic.apiKey, model: raw.anthropic.model || "claude-opus-5-5", baseUrl: "" } : NVIDIA_DEFAULTS
+    ai: raw.ai ? aiFromRaw(raw.ai) : raw.anthropic?.apiKey ? aiFromRaw({ provider: "anthropic", apiKey: raw.anthropic.apiKey, model: raw.anthropic.model }) : AI_DEFAULTS.xai
   };
   process.env.TZ = cached.timezone;
   return cached;
@@ -172182,7 +172190,9 @@ var AiBusyError = class extends Error {
 var aiConfigured = () => Boolean(aiSettings().apiKey);
 var aiName = () => {
   const a = aiSettings();
-  return a.provider === "anthropic" ? `Claude (${a.model})` : `NVIDIA ${a.model}`;
+  if (a.provider === "anthropic") return `Claude (${a.model})`;
+  if (a.provider === "xai") return `Grok (${a.model})`;
+  return `NVIDIA ${a.model}`;
 };
 async function readEmail(email, employees) {
   const list = employees.map((e) => [e.id, e.name, e.aliases && `also called ${e.aliases}`, e.email, e.officeId].filter(Boolean).join(" | ")).join("\n");
@@ -172232,7 +172242,7 @@ ${JSON.stringify(EXAMPLE)}
       model: a.model,
       messages: [{ role: "system", content: instructions }, { role: "user", content: prompt }],
       temperature: 0,
-      max_tokens: 4096,
+      max_tokens: 8192,
       stream: false
     }),
     signal: AbortSignal.timeout(18e4)

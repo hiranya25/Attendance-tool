@@ -88,7 +88,7 @@ export async function readMailbox(): Promise<string> {
 }
 
 /**
- * Keeps within the AI service's limits (the free NVIDIA key allows only a few requests a minute):
+ * Keeps within the AI service's limits (for example, the free NVIDIA key allows only a few requests a minute):
  * a pause between emails, a cap per 15-minute run, and no more calls once the service says it is busy.
  * Anything not read now is kept and read on a later run.
  */

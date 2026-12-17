@@ -20,10 +20,10 @@
     "replyTo": "hr@amipi.com"
   },
   "ai": {
-    "provider": "nvidia",
+    "provider": "xai",
     "apiKey": "",
-    "model": "nvidia/nemotron-3-ultra-550b-a55b",
-    "baseUrl": "https://integrate.api.nvidia.com/v1"
+    "model": "grok-4.7",
+    "baseUrl": "https://api.x.ai/v1"
   },
   "sendEmail": false
 }

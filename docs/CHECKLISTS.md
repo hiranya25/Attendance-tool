@@ -35,7 +35,7 @@ Short lists to forward. Everything here is entered on the website or in `config.
 
 1. **Report recipients.** On **Rules & calendars → Month close and reports**, add the email addresses that should receive the monthly Excel package.
 2. **Accounts.** On **Rules & calendars → Who can sign in**, add accounts for HR and anyone else who needs to see the tool. Use **Viewer** unless they need to change things. Passwords need at least 8 characters, including a number.
-3. **The NVIDIA key.** Confirm NVIDIA's free-key terms are fine for HR emails (they include sick-leave details).
+3. **The xAI key.** Confirm xAI's API terms are fine for HR emails (they include sick-leave details).
 4. **Switching email on.** When the trial looks right:
    - First, set `"sendEmail": true` and turn **Remind employees** off on the Rules page. Only HR and the report recipients get email.
    - When you are happy, turn **Remind employees** on.

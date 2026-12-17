@@ -3,7 +3,7 @@
 This guide takes about an hour the first time. You need:
 - your cPanel login,
 - someone who can sign in to Microsoft 365 as an admin (for step 6),
-- an NVIDIA API key (step 7).
+- an xAI (Grok) API key (step 7).
 
 The app is a Node.js app with a PostgreSQL database. Everything is bundled, so the server never needs `npm install`.
 
@@ -135,20 +135,23 @@ A Microsoft 365 admin does this once:
 
 The tool reads mail from three days before it was connected onwards. It never deletes or moves anything in the mailbox.
 
-## 7. Connect the AI that reads HR emails (NVIDIA Nemotron)
+## 7. Connect the AI that reads HR emails (xAI Grok)
 
-1. Go to **build.nvidia.com** and sign in. A free NVIDIA account is enough.
-2. Search for the model **nemotron-3-ultra-550b-a55b** and open it.
-3. Click **Get API Key** and copy it. It starts with `nvapi-`.
+1. Go to **console.x.ai** and sign in (or create an account for the company).
+2. Under **Billing**, add some prepaid credit. The API is paid by use, and reading one email costs a fraction of a cent.
+3. Under **API Keys**, click **Create API Key**, give it a name such as "Attendance Desk", and copy it. It starts with `xai-`.
 4. Put it into `config.json` under `ai.apiKey`, restart the app, and click **Run checks now** on the Rules page. The AI line should say **Connected**.
 
 The AI only reads each email and reports who it is about, which days, what kind of absence it is, and how sure it is. The tool's own rules decide what changes.
 
-**About the free key:**
-- **Limits.** The free tier has a request limit. The tool waits 3 seconds between emails and reads at most 20 per 15-minute run. If NVIDIA still says it is busy, the rest are read on the next run. You can change this with `"maxPerRun"` and `"pauseSeconds"` under `ai` in `config.json`.
-- **Privacy.** HR emails, including sick-leave details, are sent to NVIDIA's service to be read. Check that NVIDIA's terms for the free key suit company HR data, and that the founder is happy with it.
+**Good to know:**
+- **Limits.** The tool reads at most 20 emails per 15-minute run. If xAI says it is busy, the rest are read on the next run. You can change this with `"maxPerRun"` and `"pauseSeconds"` (a pause between emails) under `ai` in `config.json`.
+- **Model.** `grok-4.7` is xAI's current main model. If xAI retires it, put the new model name from console.x.ai in `ai.model`.
+- **Privacy.** HR emails, including sick-leave details, are sent to xAI's service to be read. Check that xAI's API terms suit company HR data, and that the founder is happy with it.
 
-**Using Claude instead:** set `"ai": { "provider": "anthropic", "apiKey": "sk-ant-...", "model": "claude-opus-5-5" }` and restart.
+**Using another AI instead:**
+- NVIDIA Nemotron (free key from build.nvidia.com): set `"ai": { "provider": "nvidia", "apiKey": "nvapi-...", "model": "nvidia/nemotron-3-ultra-550b-a55b", "baseUrl": "https://integrate.api.nvidia.com/v1" }` and restart.
+- Claude: set `"ai": { "provider": "anthropic", "apiKey": "sk-ant-...", "model": "claude-opus-5-5" }` and restart.
 
 ## 8. Before switching email on
 
