@@ -40,6 +40,12 @@ The app can also use MySQL, if you ever move hosts. In `config.json`, set `"clie
 
 In cPanel, open **Domains** and create a subdomain, for example `attendance.amipi.com`. A subdomain of its own is simplest.
 
+Set its **Document Root** to `attendance-desk/public` (the folder is created in step 4). Never use `attendance-desk` itself, or the default folder cPanel suggests: the web server would then show your files, including `config.json` with its passwords, to anyone. To change it later: **Domains → Manage**, or in **Terminal**:
+
+```bash
+cpapi2 SubDomain changedocroot subdomain=attendance rootdomain=amipi.com dir=attendance-desk/public
+```
+
 Make sure it has an SSL certificate (cPanel's **SSL/TLS Status**, then **Run AutoSSL**), so the address starts with `https://`.
 
 ## 4. Upload the files
@@ -62,6 +68,8 @@ Keep `config.json` private. It holds passwords and must never go inside `public_
 
 ## 5. Start the app
 
+cPanel offers one of two screens for Node.js apps. If you see **Setup Node.js App**, follow the steps below. If you only see **Application Manager**, follow "With Application Manager" further down.
+
 1. In cPanel, open **Setup Node.js App**, then **Create Application**.
 2. Fill it in:
 
@@ -76,6 +84,24 @@ Keep `config.json` private. It holds passwords and must never go inside `public_
 3. Click **Create**, then **Restart**.
 4. Straight away, open `https://attendance.amipi.com` (with `https://`, or sign-in will not stick). You should see **Create the first admin account**. Create yours now: until an admin exists, whoever opens the address first can create it. Passwords need at least 8 characters, including a number.
 5. Go to **Attendance files** and upload the latest "Month Date Wise Performance" export.
+
+**With Application Manager** (no "Setup Node.js App"), open **Terminal** and run, with your own address:
+
+```bash
+uapi PassengerApps register_application name=attendance-desk path=/attendance-desk domain=attendance.amipi.com base_uri=/ deployment_mode=production enabled=1
+```
+
+It runs `app.js` from the package with the server's Node.js (for example `/opt/cpanel/ea-nodejs22/bin/node`). To restart the app at any time, for example after changing `config.json`:
+
+```bash
+mkdir -p ~/attendance-desk/tmp && touch ~/attendance-desk/tmp/restart.txt
+```
+
+Then carry on from point 4 above.
+
+**Check that nothing private shows:** open `https://attendance.amipi.com/config.json`. It must show the app, never the file. If it shows the file, fix the Document Root (step 3) straight away and change the database password.
+
+**If you see an old page** (for example "Index of /" after fixing the folder): some hosts, InMotion included, keep copies of pages in a cache in front of the app. The app tells it not to keep its own answers, but a copy made before can stay for up to an hour. Add `?start` to the address to get past it, or ask the host to purge the nginx cache for the subdomain.
 
 If the page does not load, the error is in `attendance-desk/stderr.log` (cPanel writes it there). Errors while running are also written to `attendance-desk/storage/logs/error.log`.
 
@@ -98,7 +124,7 @@ Then restart the app.
 cd /home/USER/attendance-desk && mkdir -p storage && /home/USER/nodevenv/attendance-desk/20/bin/node cron.cjs >> storage/cron.log 2>&1
 ```
 
-Replace `USER` with your cPanel user name, and `20` with the Node.js version you picked.
+Replace `USER` with your cPanel user name, and `20` with the Node.js version you picked. With Application Manager, use the server's Node.js instead, for example `/opt/cpanel/ea-nodejs22/bin/node cron.cjs`.
 
 After the first run, **Rules & calendars → Connections** shows "Last automatic run".
 
@@ -129,7 +155,7 @@ A Microsoft 365 admin does this once:
 - Under `microsoft`, fill in `tenantId`, `clientId` and `clientSecret`.
 - Set `mailbox` and `sender` to `attendance@amipi.com`, and keep `replyTo` as `hr@amipi.com`.
 - Reminders and reports are then sent from attendance@, and replies go to the hr@ group, so HR sees them and the tool reads them too.
-- Restart the app in **Setup Node.js App**, then click **Run checks now** on the Rules page. The Outlook line should say **Connected**.
+- Restart the app (in **Setup Node.js App**, or with `touch ~/attendance-desk/tmp/restart.txt`), then click **Run checks now** on the Rules page. The Outlook line should say **Connected**.
 
 **Test:** send an email to hr@amipi.com ("I'm on sick leave tomorrow"). Within 15 minutes it should appear on the **HR emails** page.
 
