@@ -192670,11 +192670,20 @@ function createApp() {
     res.setHeader("Referrer-Policy", "same-origin");
     next();
   });
-  app2.use("/api", apiRouter());
+  app2.use("/api", (_req, res, next) => {
+    res.setHeader("Cache-Control", "no-store");
+    next();
+  }, apiRouter());
   const publicDir = [import_node_path5.default.resolve(process.cwd(), "public"), import_node_path5.default.resolve(process.cwd(), "../frontend/dist")].find((d) => import_node_fs8.default.existsSync(import_node_path5.default.join(d, "index.html")));
   if (publicDir) {
-    app2.use(import_express2.default.static(publicDir, { index: false, maxAge: "1h" }));
-    app2.get(/.*/, (_req, res) => res.sendFile(import_node_path5.default.join(publicDir, "index.html")));
+    const fresh = (res) => res.setHeader("Cache-Control", "no-cache");
+    app2.use(import_express2.default.static(publicDir, { index: false, maxAge: "1h", setHeaders: (res, file) => {
+      if (file.endsWith(".html")) fresh(res);
+    } }));
+    app2.get(/.*/, (_req, res) => {
+      fresh(res);
+      res.sendFile(import_node_path5.default.join(publicDir, "index.html"));
+    });
   } else {
     app2.get("/", (_req, res) => res.type("text").send('Attendance Desk server is running, but the screens are not installed. Copy the built frontend into the "public" folder.'));
   }

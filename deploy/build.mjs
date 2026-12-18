@@ -22,6 +22,20 @@ fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(path.join(pkg, 'public'), { recursive: true });
 for (const f of ['app.cjs', 'cron.cjs', 'cli.cjs']) fs.copyFileSync(path.join(root, 'server', 'dist', f), path.join(pkg, f));
 fs.cpSync(path.join(root, 'frontend', 'dist'), path.join(pkg, 'public'), { recursive: true });
+// On cPanel the subdomain's folder is public/, and Apache serves these files itself:
+// no folder listings, the page always fresh, the hashed assets cached.
+fs.writeFileSync(path.join(pkg, 'public', '.htaccess'), [
+  'Options -Indexes',
+  '<IfModule mod_headers.c>',
+  '  Header set Cache-Control "no-cache"',
+  '  <If "%{REQUEST_URI} =~ m#^/assets/#">',
+  '    Header set Cache-Control "public, max-age=31536000, immutable"',
+  '  </If>',
+  '</IfModule>',
+  '',
+].join('\n'));
+// cPanel's Application Manager starts app.js; "Setup Node.js App" can start app.cjs directly.
+fs.writeFileSync(path.join(pkg, 'app.js'), "require('./app.cjs');\n");
 fs.copyFileSync(path.join(root, 'server', 'config.sample.json'), path.join(pkg, 'config.sample.json'));
 fs.copyFileSync(path.join(root, 'docs', 'DEPLOY.md'), path.join(pkg, 'DEPLOY.md'));
 fs.writeFileSync(path.join(pkg, 'package.json'), JSON.stringify({

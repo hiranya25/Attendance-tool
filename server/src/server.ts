@@ -16,12 +16,19 @@ export function createApp() {
     res.setHeader('Referrer-Policy', 'same-origin');
     next();
   });
-  app.use('/api', apiRouter());
+  // Never let a cache in front of the app (for example the host's nginx) keep API answers:
+  // they hold people's attendance data and must be fresh for every request.
+  app.use('/api', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  }, apiRouter());
 
   const publicDir = [path.resolve(process.cwd(), 'public'), path.resolve(process.cwd(), '../frontend/dist')].find((d) => fs.existsSync(path.join(d, 'index.html')));
   if (publicDir) {
-    app.use(express.static(publicDir, { index: false, maxAge: '1h' }));
-    app.get(/.*/, (_req, res) => res.sendFile(path.join(publicDir, 'index.html')));
+    // The page itself must always be fresh (it names the current asset files); the assets have hashed names.
+    const fresh = (res: express.Response) => res.setHeader('Cache-Control', 'no-cache');
+    app.use(express.static(publicDir, { index: false, maxAge: '1h', setHeaders: (res, file) => { if (file.endsWith('.html')) fresh(res); } }));
+    app.get(/.*/, (_req, res) => { fresh(res); res.sendFile(path.join(publicDir, 'index.html')); });
   } else {
     app.get('/', (_req, res) => res.type('text').send('Attendance Desk server is running, but the screens are not installed. Copy the built frontend into the "public" folder.'));
   }
