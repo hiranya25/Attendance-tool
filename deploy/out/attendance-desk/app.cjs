@@ -192671,7 +192671,8 @@ function createApp() {
     next();
   });
   app2.use("/api", (_req, res, next) => {
-    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Cache-Control", "no-store, private");
+    res.setHeader("X-Accel-Expires", "0");
     next();
   }, apiRouter());
   const publicDir = [import_node_path5.default.resolve(process.cwd(), "public"), import_node_path5.default.resolve(process.cwd(), "../frontend/dist")].find((d) => import_node_fs8.default.existsSync(import_node_path5.default.join(d, "index.html")));

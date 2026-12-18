@@ -7,8 +7,12 @@ export class ApiError extends Error {
 /** The real server. `base` is the API path, normally "api" (relative, so the app also works in a sub-folder). */
 export function httpApi(base: string): AttendanceApi {
   const root = base.replace(/\/$/, '');
+  // Some hosts put a cache in front of the app that ignores "do not cache" headers (InMotion's UltraStack nginx does).
+  // A one-off address for every read means it can never hand one person's answer to someone else.
+  const fresh = (url: string) => `${url}${url.includes('?') ? '&' : '?'}_=${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
   async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
-    const res = await fetch(root + path, {
+    const res = await fetch(init.method ? root + path : fresh(root + path), {
+      cache: 'no-store',
       credentials: 'same-origin',
       ...init,
       headers: { 'X-Requested-With': 'AttendanceDesk', ...(init.body && !(init.body instanceof File) ? { 'Content-Type': 'application/json' } : {}), ...init.headers },
@@ -45,8 +49,8 @@ export function httpApi(base: string): AttendanceApi {
     addUser: (u) => call('/users', post(u)),
     removeUser: (id) => call(`/users/${id}`, { method: 'DELETE' }),
     resetPassword: (id, password) => call(`/users/${id}/password`, put({ password })),
-    exportUrl: (month, part) => `${root}/months/${month}/export?part=${part}`,
-    reportUrl: (id, format = 'xlsx') => `${root}/reports/${id}/download${format === 'pdf' ? '?format=pdf' : ''}`,
-    pdfUrl: (month) => `${root}/months/${month}/report.pdf`,
+    exportUrl: (month, part) => fresh(`${root}/months/${month}/export?part=${part}`),
+    reportUrl: (id, format = 'xlsx') => fresh(`${root}/reports/${id}/download${format === 'pdf' ? '?format=pdf' : ''}`),
+    pdfUrl: (month) => fresh(`${root}/months/${month}/report.pdf`),
   };
 }

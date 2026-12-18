@@ -19,7 +19,8 @@ export function createApp() {
   // Never let a cache in front of the app (for example the host's nginx) keep API answers:
   // they hold people's attendance data and must be fresh for every request.
   app.use('/api', (_req, res, next) => {
-    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Cache-Control', 'no-store, private');
+    res.setHeader('X-Accel-Expires', '0'); // nginx in front of the app: do not keep this
     next();
   }, apiRouter());
 
